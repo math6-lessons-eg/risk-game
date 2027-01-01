@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B4F55">
+<title>فرز المخاطر — تدريب تفاعلي</title>
+<style>
+  :root{
+    --petrol:#0B4F55; --petrol-2:#0E6369; --turq:#159A9C; --gold:#D9A62E;
+    --bg:#EEF5F5; --card:#FFFFFF; --ink:#12333A; --muted:#5C7A80; --line:#D7E6E7;
+    --high:#B83227; --mid:#C8811A; --low:#1E7A45;
+    --high-bg:#FBEBE9; --mid-bg:#FDF3E2; --low-bg:#E9F5EE;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Cairo","Noto Kufi Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+    font-size:17px; line-height:1.75; -webkit-text-size-adjust:100%;
+    padding:0 0 env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 28px}
+  header.top{
+    background:linear-gradient(160deg,var(--petrol) 0%,var(--petrol-2) 62%,#12777C 100%);
+    color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 18px;
+    border-radius:0 0 22px 22px;box-shadow:0 6px 18px rgba(11,79,85,.18);
+  }
+  header.top .inner{max-width:560px;margin:0 auto}
+  .brandline{display:flex;align-items:center;gap:10px}
+  .mark{
+    width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);
+    display:grid;place-items:center;flex:0 0 auto;border:1px solid rgba(255,255,255,.22)
+  }
+  .mark svg{width:24px;height:24px;display:block}
+  h1{font-size:23px;margin:0;font-weight:800;letter-spacing:0}
+  .sub{font-size:13.5px;opacity:.9;margin-top:2px}
+  .meter{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13.5px}
+  .bar{flex:1;height:9px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .35s ease}
+  .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:2px 11px;font-weight:700;white-space:nowrap}
+
+  .rulebtn{
+    margin:14px 0 0;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;
+    font:inherit;font-size:15px;font-weight:700;color:var(--petrol);cursor:pointer;
+  }
+  .rulebtn span.arw{transition:transform .2s;color:var(--turq);font-size:13px}
+  .rulebtn[aria-expanded="true"] span.arw{transform:rotate(180deg)}
+  .rule{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:8px;font-size:15px}
+  .rule[hidden]{display:none}
+  .rule p{margin:0 0 8px}
+  .rule p:last-child{margin-bottom:0}
+  .rule b{color:var(--petrol)}
+  .rule ul{margin:6px 0 10px;padding-inline-start:18px}
+  .rule li{margin-bottom:6px}
+  .rule .src{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:9px}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:16px;margin-top:14px;box-shadow:0 3px 10px rgba(11,79,85,.05)
+  }
+  .tag{display:inline-block;background:#E7F2F2;color:var(--petrol);border-radius:99px;
+       padding:2px 11px;font-size:12.5px;font-weight:700;margin-bottom:9px}
+  .tag.unit{background:#FBF1DC;color:#8A6412}
+  h2.qtitle{font-size:18.5px;margin:0 0 8px;font-weight:800;line-height:1.5}
+  .scenario{margin:0;font-size:16.5px;color:#1B3D45}
+  .ask{font-size:14.5px;color:var(--muted);margin:14px 0 9px;font-weight:700}
+
+  .answers{display:grid;gap:9px}
+  .ans{
+    display:flex;align-items:center;gap:11px;width:100%;text-align:right;
+    background:#fff;border:2px solid var(--line);border-radius:14px;padding:13px 14px;
+    font:inherit;font-size:17px;font-weight:800;color:var(--ink);cursor:pointer;
+    transition:border-color .15s,background .15s,transform .06s;
+  }
+  .ans:active{transform:scale(.99)}
+  .ans .dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto}
+  .ans[data-lv="high"] .dot{background:var(--high)}
+  .ans[data-lv="mid"] .dot{background:var(--mid)}
+  .ans[data-lv="low"] .dot{background:var(--low)}
+  .ans[data-lv="high"]:hover{border-color:var(--high);background:var(--high-bg)}
+  .ans[data-lv="mid"]:hover{border-color:var(--mid);background:var(--mid-bg)}
+  .ans[data-lv="low"]:hover{border-color:var(--low);background:var(--low-bg)}
+  .ans:disabled{cursor:default;opacity:.95}
+  .ans.picked-wrong{border-color:var(--high);background:var(--high-bg)}
+  .ans.picked-right{border-color:var(--low);background:var(--low-bg)}
+  .ans.is-right{border-color:var(--low);background:var(--low-bg)}
+  .ans .mk{margin-inline-start:auto;font-weight:800;font-size:15px}
+
+  .fb{margin-top:13px;border-radius:14px;padding:13px 15px;border:1px solid var(--line);background:#F7FBFB}
+  .fb[hidden]{display:none}
+  .fb .verdict{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin-bottom:6px}
+  .fb.ok{background:var(--low-bg);border-color:#BFE3CD}
+  .fb.ok .verdict{color:var(--low)}
+  .fb.no{background:var(--high-bg);border-color:#F1C9C3}
+  .fb.no .verdict{color:var(--high)}
+  .fb .lvl{font-size:14.5px;font-weight:800;color:var(--petrol);margin-bottom:6px}
+  .fb .why{font-size:15.5px;margin:0;color:#1B3D45}
+  .fb .code{font-size:12.5px;color:var(--muted);margin-top:7px}
+
+  .btn{
+    display:block;width:100%;margin-top:14px;border:0;border-radius:14px;padding:14px;
+    font:inherit;font-size:17px;font-weight:800;color:#fff;background:var(--petrol);cursor:pointer;
+    box-shadow:0 3px 0 #083A3E;
+  }
+  .btn:active{transform:translateY(1px);box-shadow:0 2px 0 #083A3E}
+  .btn.gold{background:var(--gold);color:#3A2A00;box-shadow:0 3px 0 #A87C15}
+  .btn.ghost{background:#fff;color:var(--petrol);border:2px solid var(--line);box-shadow:none}
+
+  .end{text-align:center;padding:6px 2px 0}
+  .score{font-size:52px;font-weight:800;color:var(--petrol);line-height:1.1;margin:6px 0 0}
+  .score small{font-size:20px;color:var(--muted);font-weight:700}
+  .band{font-size:18px;font-weight:800;margin:4px 0 4px}
+  .bandtxt{color:var(--muted);font-size:15px;margin:0 0 6px}
+  .review{text-align:right;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  .review h3{font-size:15px;margin:0 0 8px;color:var(--petrol)}
+  .rev{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+  .rev:last-child{border-bottom:0}
+  .rev .n{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;margin-top:2px}
+  .rev.y .n{background:var(--low)} .rev.n .n{background:var(--high)}
+  .rev .t{flex:1}
+  .rev .t b{display:block;font-weight:800;color:var(--ink)}
+  .rev .t span{color:var(--muted);font-size:13.5px}
+
+  footer.f{text-align:center;color:var(--muted);font-size:12.5px;margin-top:20px;line-height:1.9}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <div class="brandline">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l7 3v5.5c0 4.3-2.9 7.9-7 9.5-4.1-1.6-7-5.2-7-9.5V6l7-3z"/>
+          <path d="M12 8.5v4"/><path d="M12 15.6h.01"/>
+        </svg>
+      </div>
+      <div>
+        <h1>فرز المخاطر</h1>
+        <div class="sub">تدريب تفاعلي — ١٠ حالات من مستشفيات مصر</div>
+      </div>
+    </div>
+    <div class="meter">
+      <span id="counter">الحالة ١ من ١٠</span>
+      <span class="bar"><i id="prog"></i></span>
+      <span class="chip" id="score">٠ صح</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <button class="rulebtn" id="ruleBtn" aria-expanded="false" aria-controls="rule">
+    <span>قاعدة التقييم اللي بنمشي عليها</span><span class="arw">▼</span>
+  </button>
+  <section class="rule" id="rule" hidden>
+    <p><b>مستوى الخطر = شدة الضرر المحتمل × احتمالية الحدوث.</b></p>
+    <ul>
+      <li><b>عالي:</b> الضرر المحتمل شديد (وفاة، إعاقة، ضرر دائم) أو الحالة من العمليات عالية الخطورة — حتى لو الاحتمال قليل.</li>
+      <li><b>متوسط:</b> الضرر محتمل ومؤقت، أو الحالة اتلقطت قبل ما توصل للمريض في عملية متوسطة الخطورة.</li>
+      <li><b>منخفض:</b> مفيش مسار مباشر لضرر المريض، والاحتمال والضرر الاتنين محدودين.</li>
+    </ul>
+    <p>الخطأ الوشيك بيتقيّم على <b>الضرر المحتمل</b> مش على اللي حصل فعلاً.</p>
+    <p class="src">مبني على منطق تقييم المخاطر في دليل جهار ٢٠٢٥: QPI.09 برنامج إدارة المخاطر (معايير التقييم والأولوية للمخاطر العالية)، QPI.10 الإبلاغ عن الحوادث، QPI.11 الأحداث الجسيمة. النموذج تدريبي، ومش بديل عن سياسة المستشفى.</p>
+  </section>
+
+  <section class="card" id="game" aria-live="polite">
+    <span class="tag" id="tag">حالة ١</span>
+    <h2 class="qtitle" id="qtitle">—</h2>
+    <p class="scenario" id="scenario">—</p>
+    <p class="ask">إيه مستوى الخطر في الحالة دي؟</p>
+    <div class="answers" id="answers" role="group" aria-label="اختيار مستوى الخطر">
+      <button class="ans" type="button" data-lv="high"><span class="dot"></span>عالي<span class="mk"></span></button>
+      <button class="ans" type="button" data-lv="mid"><span class="dot"></span>متوسط<span class="mk"></span></button>
+      <button class="ans" type="button" data-lv="low"><span class="dot"></span>منخفض<span class="mk"></span></button>
+    </div>
+    <div class="fb" id="fb" hidden>
+      <div class="verdict" id="verdict"></div>
+      <div class="lvl" id="lvlLine"></div>
+      <p class="why" id="why"></p>
+      <div class="code" id="code"></div>
+    </div>
+    <button class="btn" id="next" hidden>الحالة التالية</button>
+  </section>
+
+  <section class="card end" id="end" hidden>
+    <div class="tag">النتيجة النهائية</div>
+    <div class="score" id="finalScore">٠<small>/١٠</small></div>
+    <div class="band" id="band"></div>
+    <p class="bandtxt" id="bandtxt"></p>
+    <div class="review" id="review"></div>
+    <button class="btn gold" id="again">إعادة من الأول</button>
+  </section>
+
+  <footer class="f">
+    إعداد: دينا عادل — إدارة سلامة المرضى<br>
+    نموذج تدريبي تجريبي (نسخة أولى) — مبني على معايير جهار ٢٠٢٥
+  </footer>
+</main>
+
+<script>
+(function(){
+  var CASES = [
+    {
+      t:"دوا عالي الخطورة متشابه في الاسم",
+      unit:"العناية المركزة",
+      s:"التمريض جاب أمبول أدرينالين بدل نورأدرينالين — العبوتين متشابهين في الشكل والاسم ومحطوطين جنب بعض في نفس الدرج. الأمبول اتفتح واتحقن للمريض فعلاً.",
+      lv:"high",
+      why:"دوا عالي الخطورة (MMS.06) واسمه متشابه مع دوا تاني (MMS.07)، والضرر المحتمل شديد وممكن يوصل للوفاة. شدة الضرر هي اللي بتحكم، فالتقييم عالي حتى لو الحالة نادرة — ودليل جهار بيدي الأولوية للمخاطر العالية.",
+      code:"QPI.09 · MMS.06 · MMS.07"
+    },
+    {
+      t:"مريض وقع من السرير",
+      unit:"باطنة",
+      s:"مريض عنده ٧٨ سنة وعلى مهدئ، ومفيش تقييم لخطر السقوط في الملف عند الدخول. في الليل وقع من السرير واتكسر في عظمة الفخذ ومحتاج جراحة.",
+      lv:"high",
+      why:"الضرر حصل فعلاً ونتيجته كبيرة. تقييم خطر السقوط وإعادة تقييمه مطلوب من أول دخول (ICD.10)، والاحتمال هنا عالي لأن المريض مسن وعلى مهدئ — شدة عالية × احتمال عالي = عالي.",
+      code:"QPI.09 · ICD.10"
+    },
+    {
+      t:"نتيجة معمل حرجة متأخرة",
+      unit:"المعمل",
+      s:"نتيجة بوتاسيوم ٦.٨ مليمول/لتر وصلت من المعمل الساعة ٩، ومحدش بلّغ الطبيب. النتيجة قعدت في النظام ٣ ساعات لحد ما التمريض شافها بالصدفة.",
+      lv:"high",
+      why:"بوتاسيوم ٦.٨ نتيجة حرجة (ICD.19) وممكن تسبب اضطراب في نظم القلب ووفاة. والمسار نفسه مش شغال، يعني ده خطر متكرر مش حادثة مرة واحدة — الشدة والاحتمال الاتنين عاليين.",
+      code:"QPI.09 · ICD.19"
+    },
+    {
+      t:"عينة دم باسم مريض تاني",
+      unit:"قسم داخلي",
+      s:"التمريض سحب عينة دم من مريض من غير ما يتأكد من السوار، والعينة اتسجلت في المعمل باسم مريض تاني في نفس الغرفة. الخطأ اتكشف قبل ما النتيجة تطلع.",
+      lv:"high",
+      why:"ده خطأ في التعريف (ACT.03) واتلقط قبل ما يوصل للمريض، يعني خطأ وشيك (QPI.10). التقييم بيتحسب على الضرر المحتمل: نتيجة باسم غلط معناها قرار علاجي غلط لمريضين، فالضرر المحتمل شديد والتقييم عالي.",
+      code:"QPI.09 · QPI.10 · ACT.03"
+    },
+    {
+      t:"تسريب في وصلة أكسجين",
+      unit:"غرفة مريض",
+      s:"وصلة الأكسجين في غرفة مريض بتسرب وصوت التسريب مسموع. الغرفة اتقفلت ومفيش مريض على الأكسجين فيها، والصيانة اتكلمت وجاية.",
+      lv:"mid",
+      why:"الأكسجين بيغذي أي حريق، وشبكة الغازات الطبية جزء من خطة المرافق (EFS.11). الضرر المحتمل متوسط الشدة ومحدود في غرفة واحدة ومحدش اتأذى — فالتقييم متوسط، ويتحول لعالي لو التسريب في منطقة تخزين أو جنب مصدر شرارة.",
+      code:"EFS.11 · EFS.03"
+    },
+    {
+      t:"نقل عربة أدوات من غرفة عزل",
+      unit:"مكافحة العدوى",
+      s:"عامل النظافة نقل عربة الأدوات من غرفة مريض في عزل احتياطات التلامس لغرفة تانية، من غير ما يغيّر القفاز ولا يطهّر العربة. اتصحح قبل ما يلمس أي حاجة تخص المريض التاني.",
+      lv:"mid",
+      why:"خرق لمعدات الوقاية الشخصية (IPC.05) واحتياطات العزل، والضرر المحتمل عدوى مكتسبة لمريض تاني. اتلقط قبل انتقال العدوى والضرر غالبًا متوسط، فالتقييم متوسط — لكنه بيتكرر كتير، فمحتاج خطة تقليل مش مجرد تنبيه.",
+      code:"IPC.05 · QPI.09"
+    },
+    {
+      t:"حمل كهربائي زايد في العناية",
+      unit:"العناية المركزة",
+      s:"في غرفة عناية، مشترك كهرباء واحد شايل شاحن موبايل وجهاز مراقبة ومضخة محاليل ودافئ أطفال، ومحطوط على الأرض تحت السرير.",
+      lv:"mid",
+      why:"التحميل الزايد على مشترك واحد خطر حريق (EFS.03)، وخصوصًا في مكان فيه مريض موصول بأجهزة ومفيش طريقة للفصل السريع. مفيش ضرر حصل والتحميل ممكن يتصلح فورًا، فالتقييم متوسط.",
+      code:"EFS.03 · EFS.11"
+    },
+    {
+      t:"تلوث الأيدي قبل توزيع الأكل",
+      unit:"التغذية",
+      s:"موظف التغذية لمس غطا صندوق القمامة في المطبخ، وبعدها مسك صينية الأكل من غير غسل يدين. المشرف وقفه قبل ما الصينية تطلع للعنبر.",
+      lv:"mid",
+      why:"نظافة اليدين (IPC.04) من أقوى إجراءات منع العدوى، والخطأ اتلقط قبل التوزيع. الضرر المحتمل نزلة معوية أو تسمم غذائي لمريض، وشدته متوسطة غالبًا — فالتقييم متوسط.",
+      code:"IPC.04"
+    },
+    {
+      t:"ملاحظات وردية مكتوبة بعد ساعات",
+      unit:"تمريض",
+      s:"التمريض كتب ملاحظات الوردية الساعة ٢ بعد ما الوردية خلصت ١١، والمحتوى مطابق للي حصل فعلاً ومفيش قرار علاجي اتأثر بالتأخير.",
+      lv:"low",
+      why:"التوثيق المتأخر يخالف متطلبات الملف الطبي (IMT.08)، لكن مفيش مسار مباشر لضرر المريض هنا والمحتوى مطابق — فالتقييم منخفض. لو التأخير خبّى تغير في حالة المريض يبقى متوسط أو عالي على حسب الضرر.",
+      code:"IMT.08"
+    },
+    {
+      t:"كرسي متحرك فرملته معطلة",
+      unit:"المخزن",
+      s:"كرسي متحرك فرملته مش شغالة، متسجل في قائمة الصيانة ومتركن في المخزن، ومحدش بيستخدمه.",
+      lv:"low",
+      why:"عطل في معدة قبل ما تدخل الخدمة، وبيدخل تحت خطة المعدات الطبية (EFS.10). الكرسي بره الخدمة ومحدش معرض له، فالاحتمال والضرر محدودين — منخفض، ويتحول لعالي لو رجع الخدمة قبل الإصلاح.",
+      code:"EFS.10"
+    }
+  ];
+
+  var NAMES = {high:"عالي", mid:"متوسط", low:"منخفض"};
+  var order = [], idx = 0, right = 0, log = [];
+  var el = function(id){ return document.getElementById(id); };
+
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+  function start(){
+    order = shuffle(CASES.map(function(c,i){ return i; }));
+    idx = 0; right = 0; log = [];
+    el('end').hidden = true;
+    el('game').hidden = false;
+    el('score').textContent = "٠ صح";
+    render();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function render(){
+    var c = CASES[order[idx]];
+    el('tag').textContent = "حالة " + ar(idx+1) + " · " + c.unit;
+    el('qtitle').textContent = c.t;
+    el('scenario').textContent = c.s;
+    el('counter').textContent = "الحالة " + ar(idx+1) + " من " + ar(CASES.length);
+    el('prog').style.width = ((idx)/CASES.length*100) + "%";
+    el('fb').hidden = true;
+    el('next').hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll('.ans'), function(b){
+      b.disabled = false;
+      b.classList.remove('picked-wrong','picked-right','is-right');
+      b.querySelector('.mk').textContent = '';
+    });
+  }
+
+  function answer(pick){
+    var c = CASES[order[idx]];
+    var ok = pick === c.lv;
+    if(ok) right++;
+    log.push({t:c.t, pick:pick, lv:c.lv, ok:ok});
+    el('score').textContent = ar(right) + " صح";
+    el('prog').style.width = ((idx+1)/CASES.length*100) + "%";
+
+    Array.prototype.forEach.call(document.querySelectorAll('.ans'), function(b){
+      b.disabled = true;
+      var lv = b.getAttribute('data-lv');
+      if(lv === c.lv){ b.classList.add('is-right'); b.querySelector('.mk').textContent = "الصح"; }
+      if(lv === pick && !ok){ b.classList.add('picked-wrong'); b.querySelector('.mk').textContent = "اختيارك"; }
+      if(lv === pick && ok){ b.classList.add('picked-right'); b.querySelector('.mk').textContent = "اختيارك ✓"; }
+    });
+
+    var fb = el('fb');
+    fb.hidden = false;
+    fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    el('verdict').textContent = ok ? "✓ صح" : "✗ مش صح";
+    el('lvlLine').textContent = "التقييم الصحيح: " + NAMES[c.lv] + (ok ? "" : " — واختيارك كان " + NAMES[pick]);
+    el('why').textContent = c.why;
+    el('code').textContent = "المعايير: " + c.code;
+    el('next').hidden = false;
+    el('next').textContent = (idx === CASES.length-1) ? "شوف النتيجة" : "الحالة التالية";
+    el('next').focus({preventScroll:true});
+    fb.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function next(){
+    if(idx < CASES.length-1){ idx++; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+    else finish();
+  }
+
+  function finish(){
+    el('game').hidden = true;
+    el('end').hidden = false;
+    el('prog').style.width = "100%";
+    el('counter').textContent = "خلصت " + ar(CASES.length) + " حالات";
+    el('finalScore').innerHTML = ar(right) + "<small>/" + ar(CASES.length) + "</small>";
+    var band, txt;
+    if(right === CASES.length){ band = "ممتاز"; txt = "فرزك للمخاطر مضبوط في كل الحالات."; }
+    else if(right >= 8){ band = "كويس جدًا"; txt = "أساسك سليم — راجع الحالات اللي غلطت فيها تحت."; }
+    else if(right >= 6){ band = "مقبول"; txt = "شوف الحالات اللي غلطت فيها وارجع لقاعدة التقييم قبل ما تعيد."; }
+    else { band = "محتاج مراجعة"; txt = "افتح قاعدة التقييم فوق واقراها، وبعدين اعيد المحاولة."; }
+    el('band').textContent = band + " — " + ar(right) + " من " + ar(CASES.length);
+    el('bandtxt').textContent = txt;
+
+    var rev = el('review');
+    rev.innerHTML = "";
+    var h = document.createElement('h3');
+    h.textContent = "مراجعة إجاباتك";
+    rev.appendChild(h);
+    log.forEach(function(r, i){
+      var d = document.createElement('div');
+      d.className = 'rev ' + (r.ok ? 'y' : 'n');
+      var n = document.createElement('div'); n.className='n'; n.textContent = r.ok ? "✓" : "✗";
+      var t = document.createElement('div'); t.className='t';
+      var b = document.createElement('b'); b.textContent = ar(i+1) + ". " + r.t;
+      var sp = document.createElement('span');
+      sp.textContent = r.ok ? "إجابتك: " + NAMES[r.pick] + " ✓" : "إجابتك: " + NAMES[r.pick] + " — الصح: " + NAMES[r.lv];
+      t.appendChild(b); t.appendChild(sp);
+      d.appendChild(n); d.appendChild(t);
+      rev.appendChild(d);
+    });
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.ans'), function(b){
+    b.addEventListener('click', function(){ if(!b.disabled) answer(b.getAttribute('data-lv')); });
+  });
+  el('next').addEventListener('click', next);
+  el('again').addEventListener('click', start);
+  el('ruleBtn').addEventListener('click', function(){
+    var open = el('ruleBtn').getAttribute('aria-expanded') === 'true';
+    el('ruleBtn').setAttribute('aria-expanded', String(!open));
+    el('rule').hidden = open;
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>
