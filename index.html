@@ -141,7 +141,7 @@
       </div>
       <div>
         <h1>فرز المخاطر</h1>
-        <div class="sub">تدريب تفاعلي · ١٠ حالات من مستشفيات مصر</div>
+        <div class="sub" id="sub">تدريب تفاعلي · حالات من مستشفيات مصر</div>
       </div>
     </div>
     <div class="meter">
@@ -163,6 +163,7 @@
       <li><b>متوسط:</b> الضرر محتمل ومؤقت، أو الحالة اتلقطت قبل ما توصل للمريض في عملية متوسطة الخطورة.</li>
       <li><b>منخفض:</b> مفيش مسار مباشر لضرر المريض، والاحتمال والضرر الاتنين محدودين.</li>
     </ul>
+    <p><b>اللعبة مبسّطة على ٣ مستويات</b> (عالي / متوسط / منخفض). سجل المخاطر الرسمي فيه مستوى رابع «حرج» فوق العالي، والحالة اللي بتوصل لوفاة أو إعاقة دائمة باحتمالية عالية بتتصنّف حرج. في اللعبة بنختار ليها «عالي» لأنه أعلى مستوى متاح، والتصحيح بيوضّح إنها حرجة رسميًا.</p>
     <p>الخطأ الوشيك بيتقيّم على <b>الضرر المحتمل</b> مش على اللي حصل فعلاً.</p>
     <p class="src">مبني على منطق تقييم المخاطر في دليل جهار ٢٠٢٥: QPI.09 برنامج إدارة المخاطر (معايير التقييم والأولوية للمخاطر العالية)، QPI.10 الإبلاغ عن الحوادث، QPI.11 الأحداث الجسيمة. النموذج تدريبي، ومش بديل عن سياسة المستشفى.</p>
   </section>
@@ -283,6 +284,15 @@
       lv:"low",
       why:"عطل في معدة قبل ما تدخل الخدمة، وبيدخل تحت خطة المعدات الطبية (EFS.10). الكرسي بره الخدمة ومحدش معرض له، فالاحتمال والضرر محدودين، فالتقييم منخفض، ويتحول لعالي لو رجع الخدمة قبل الإصلاح.",
       code:"EFS.10"
+    },
+    {
+      t:"مولد كهرباء احتياطي غير مختبر في العناية",
+      unit:"المرافق والكهرباء",
+      s:"العناية المركزة فيها ٦ مرضى على أجهزة تنفس صناعي. انقطاع التيار بقى يحصل كل يوم تقريبًا، والمولد الاحتياطي الوحيد آخر اختبار ليه كان من سنة، ومفيش سجل لتجربته على حمل.",
+      lv:"high",
+      official:"حرج",
+      why:"انقطاع التيار عن جهاز تنفس معناه وفاة محتملة في دقائق (شدة كارثية)، والانقطاع متكرر يوميًا والمولد مش متختبر (احتمال عالي). شدة كارثية × احتمال عالي = مستوى حرج في سجل المخاطر الرسمي، وده أعلى من العالي، وبيتطلب خطة فورية وإبلاغ الإدارة العليا. في اللعبة بنختار ليه «عالي» لأنه أعلى مستوى فيها.",
+      code:"EFS.11 · EFS.07 · QPI.09"
     }
   ];
 
@@ -294,11 +304,15 @@
   function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
 
   function start(){
-    order = shuffle(CASES.map(function(c,i){ return i; }));
+    var idxs = CASES.map(function(c,i){ return i; });
+    var last = idxs.pop();
+    order = shuffle(idxs);
+    order.push(last);
     idx = 0; right = 0; log = [];
     el('end').hidden = true;
     el('game').hidden = false;
     el('score').textContent = "٠ صح";
+    el('sub').textContent = "تدريب تفاعلي · " + ar(CASES.length) + " حالة من مستشفيات مصر";
     render();
     window.scrollTo({top:0, behavior:'smooth'});
   }
@@ -323,7 +337,7 @@
     var c = CASES[order[idx]];
     var ok = pick === c.lv;
     if(ok) right++;
-    log.push({t:c.t, pick:pick, lv:c.lv, ok:ok});
+    log.push({t:c.t, pick:pick, lv:c.lv, ok:ok, official:c.official || ""});
     el('score').textContent = ar(right) + " صح";
     el('prog').style.width = ((idx+1)/CASES.length*100) + "%";
 
@@ -339,7 +353,7 @@
     fb.hidden = false;
     fb.className = 'fb ' + (ok ? 'ok' : 'no');
     el('verdict').textContent = ok ? "✓ صح" : "✗ مش صح";
-    el('lvlLine').textContent = "التقييم الصحيح: " + NAMES[c.lv] + (ok ? "" : "، واختيارك كان " + NAMES[pick]);
+    el('lvlLine').textContent = "التقييم الصحيح: " + NAMES[c.lv] + (c.official ? " (حرج في سجل المخاطر الرسمي)" : "") + (ok ? "" : "، واختيارك كان " + NAMES[pick]);
     el('why').textContent = c.why;
     el('code').textContent = "المعايير: " + c.code;
     el('next').hidden = false;
@@ -357,7 +371,7 @@
     el('game').hidden = true;
     el('end').hidden = false;
     el('prog').style.width = "100%";
-    el('counter').textContent = "خلصت " + ar(CASES.length) + " حالات";
+    el('counter').textContent = "خلصت " + ar(CASES.length) + " حالة";
     el('finalScore').innerHTML = ar(right) + "<small>/" + ar(CASES.length) + "</small>";
     var band, txt;
     if(right === CASES.length){ band = "ممتاز"; txt = "فرزك للمخاطر مضبوط في كل الحالات."; }
@@ -379,7 +393,7 @@
       var t = document.createElement('div'); t.className='t';
       var b = document.createElement('b'); b.textContent = ar(i+1) + ". " + r.t;
       var sp = document.createElement('span');
-      sp.textContent = r.ok ? "إجابتك: " + NAMES[r.pick] + " ✓" : "إجابتك: " + NAMES[r.pick] + "، الصح: " + NAMES[r.lv];
+      sp.textContent = (r.ok ? "إجابتك: " + NAMES[r.pick] + " ✓" : "إجابتك: " + NAMES[r.pick] + "، الصح: " + NAMES[r.lv]) + (r.official ? " (حرج رسميًا)" : "");
       t.appendChild(b); t.appendChild(sp);
       d.appendChild(n); d.appendChild(t);
       rev.appendChild(d);
